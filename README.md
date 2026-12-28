@@ -1,6 +1,41 @@
-# Chess Engine
+# Chess Engine Web
 
-A chess game for the terminal, written in C++17. Play against the built-in engine or against a friend on the same computer. It uses only the C++ standard library.
+Play chess in your browser against an engine written from scratch in C++17. Everything runs on your own computer, with no extra libraries or frameworks.
+
+![The board during a game, with move dots and arrows](docs/screenshot.png)
+
+- 8 difficulty levels, from 1 to 60 seconds of thinking per move
+- Drag or click to move, with legal moves marked on the board
+- Premoves, sounds, arrows and circles
+- Move list, captured pieces, take back and board flip
+- Can also be played in the terminal
+
+This is the web version of [Chess-engine](https://github.com/AbdallahAbdalbasset/Chess-engine).
+
+## Play in the browser
+
+You need a compiler that supports C++17. This has been built and tested on macOS.
+
+```sh
+git clone https://github.com/AbdallahAbdalbasset/Chess-Engine-Web.git
+cd Chess-Engine-Web
+g++ -std=c++17 -O2 -pthread backend/server.cpp Board/Board.cpp Engine/Engine.cpp Board/Pieces/Sources/*.cpp Helper/Helper.cpp -o backend/server
+./backend/server
+```
+
+Then open <http://localhost:8080>. If that port is taken, choose another one: `./backend/server 8081`. Press Ctrl+C to stop the server. Only your own computer can connect to it.
+
+Choose a difficulty (how long the engine can think per move, from 1 to 60 seconds), then your color.
+
+- **Move:** drag a piece, or click it and then click a marked square.
+- **Premove:** choose your next move while the engine is thinking. It's marked in blue and played right after the engine's move if it's legal. Click anywhere on the board to cancel it.
+- **Draw:** right-click a square for a circle, or right-drag for an arrow. Hold Shift for red or Alt for blue. Left-click clears them.
+- **Look back:** click a move in the list, or use the arrow keys.
+- **Other buttons:** take back a move, flip the board (`F`), resign, start a new game, or turn the sound on and off (`M`).
+
+The game is kept if you reload the page. The browser version also ends the game as a draw after threefold repetition, 50 moves without a capture or pawn move, or when only the kings and at most one bishop or knight are left.
+
+## Play in the terminal
 
 ```
       a     b     c     d     e     f     g     h
@@ -29,20 +64,18 @@ Black to move (or help):
 
 `W` is white and `B` is black, followed by the piece: `P` pawn, `R` rook, `N` knight, `B` bishop, `Q` queen, `K` king.
 
-## Getting started
+### Build and run
 
-You need a compiler that supports C++17. The game has been built and tested on macOS.
+From the project folder:
 
 ```sh
-git clone https://github.com/AbdallahAbdalbasset/Chess-engine.git
-cd Chess-engine
 g++ -std=c++17 -O2 -pthread main.cpp Board/Board.cpp Engine/Engine.cpp Board/Pieces/Sources/*.cpp Helper/Helper.cpp -o chess
 ./chess
 ```
 
 Keep `-O2`: the engine has a fixed time per move, so a faster build searches deeper and plays better.
 
-## How to play
+### How to play
 
 When the game starts, it asks two questions:
 
@@ -77,8 +110,18 @@ Supported: all piece moves, castling, en passant, promotion, check, checkmate an
 Not supported yet:
 
 - Promoting to anything other than a queen
-- Draws by threefold repetition or the 50-move rule
-- Draws by insufficient material, except when only the two kings are left
+- In the terminal: draws by threefold repetition, the 50-move rule, or insufficient material (except when only the two kings are left)
+
+## How the web version works
+
+The page in `frontend/` keeps the list of moves and sends it to the server in `backend/`, which plays them through and answers with the position:
+
+| Request | Answer |
+|---|---|
+| `/api/state?moves=e2e4,e7e5` | The position after these moves: legal moves, notation, check and result |
+| `/api/engine?moves=e2e4&seconds=5` | The same, after the engine has added its move |
+
+The server remembers nothing between requests. Each one runs in its own process, so closing the page or starting a new game stops the engine right away.
 
 ## How the engine works
 
@@ -91,8 +134,11 @@ Not supported yet:
 
 | Path | Contents |
 |---|---|
-| `main.cpp` | Starts the game |
-| `Game.h` | User interface, game loop and sample positions |
+| `backend/` | Local web server that connects the page to the engine |
+| `frontend/` | The web page: board, pieces and controls |
+| `docs/` | Screenshot for this README |
+| `main.cpp` | Starts the terminal game |
+| `Game.h` | Terminal interface, game loop and sample positions |
 | `Board/` | The board, and how each piece moves |
 | `Engine/` | Move search and evaluation |
 | `Helper/` | Playing and undoing moves, and the check, checkmate and legal move rules |
@@ -103,4 +149,7 @@ Not supported yet:
 - Opening book
 - Transposition table, to avoid searching the same position twice
 - Bitboards, for faster move generation
-- Graphical interface
+
+## Credits
+
+Chess pieces by Colin M.L. Burnett, see `frontend/pieces/LICENSE.txt`. The look of the board is inspired by [Lichess](https://lichess.org); this project is not connected to it.

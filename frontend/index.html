@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Chess Engine</title>
+  <link rel="icon" href="pieces/wN.svg">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main>
+    <div id="board" aria-label="Chess board"></div>
+
+    <section id="panel">
+      <div class="player" id="top"></div>
+      <div id="moves" aria-label="Moves"></div>
+      <div id="status" role="status"></div>
+      <div class="buttons" id="nav">
+        <button data-go="first" title="First move">&#x23EE;&#xFE0E;</button>
+        <button data-go="back" title="Previous move (left arrow)">&#x25C0;&#xFE0E;</button>
+        <button data-go="next" title="Next move (right arrow)">&#x25B6;&#xFE0E;</button>
+        <button data-go="last" title="Latest move">&#x23ED;&#xFE0E;</button>
+        <button id="mute"></button>
+      </div>
+      <div class="buttons">
+        <button id="takeback">Take back</button>
+        <button id="flip" title="Flip board (F)">Flip</button>
+        <button id="resign">Resign</button>
+        <button id="new">New game</button>
+      </div>
+      <div class="player" id="bottom"></div>
+    </section>
+  </main>
+
+  <dialog id="setup">
+    <h1>Play against the engine</h1>
+    <h2>1. Difficulty</h2>
+    <div id="levels" role="radiogroup" aria-label="Difficulty"></div>
+    <p id="levelText"></p>
+    <h2>2. Your color</h2>
+    <div id="colors">
+      <button data-color="b"><img src="pieces/bK.svg" alt="">Black</button>
+      <button data-color="r"><span class="both"><img src="pieces/wK.svg" alt=""><img src="pieces/bK.svg" alt=""></span>Random</button>
+      <button data-color="w"><img src="pieces/wK.svg" alt="">White</button>
+    </div>
+  </dialog>
+  <script src="app.js"></script>
+</body>
+</html>
